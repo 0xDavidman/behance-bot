@@ -1,8 +1,10 @@
 # Behance Telegram bot
 
-The bot accepts Behance project links and sends the project's images and videos
-to the Telegram chat. It runs as a Render Docker web service and uses Telegram
-webhooks, with `/health` available for Render health checks.
+The bot accepts public Behance project links and sends the project's images and
+videos to the Telegram chat. Scrapling's browser fetcher renders the page,
+scrolls through lazy-loaded content, and extracts the largest available image
+URLs. It runs as a Render Docker web service and uses Telegram webhooks, with
+`/health` available for Render health checks.
 
 ## Deploy to Render
 
@@ -26,8 +28,15 @@ respond without that wake-up delay.
 
 ## Run locally
 
-Install the requirements and a Playwright Chromium browser, then set
+Install the requirements and a Patchright Chromium browser, then set
 `BOT_TOKEN`, `WEBHOOK_SECRET`, and `RENDER_EXTERNAL_URL` before starting
-`python bot.py`. Telegram needs a public HTTPS URL to deliver webhook updates;
-for local development, expose the local service through a secure tunnel and
-use that HTTPS URL as `RENDER_EXTERNAL_URL`.
+`python bot.py`:
+
+```sh
+pip install -r requirements.txt
+patchright install chromium
+```
+
+Telegram needs a public HTTPS URL to deliver webhook updates; for local
+development, expose the local service through a secure tunnel and use that
+HTTPS URL as `RENDER_EXTERNAL_URL`.
