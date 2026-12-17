@@ -1,5 +1,4 @@
-
-   ```python
+python
    import asyncio
    from playwright.async_api import async_playwright
 
@@ -24,5 +23,4 @@
                return {"images": clean_images, "videos": clean_videos}
            except Exception as e:
                await browser.close()
-               return {"images": [], "videos": []}
-   ```
+               return {"images": [], "videos": []
