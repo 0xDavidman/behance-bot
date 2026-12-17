@@ -1,0 +1,4 @@
+```text
+   aiogram==3.13.0
+   playwright==1.47.0
+   ```
