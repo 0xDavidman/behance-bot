@@ -11,7 +11,7 @@ from aiogram.types import InputMediaPhoto, Message, Update
 from aiohttp import web
 
 from config import BOT_TOKEN, PORT, RENDER_EXTERNAL_URL, WEBHOOK_SECRET
-from scraper import get_behance_media
+from scraper import BehanceChallengeError, get_behance_media
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -56,6 +56,12 @@ async def handle_behance_link(message: Message) -> None:
     processing_msg = await message.answer("⏳ جاري سحب محتوى المشروع...")
     try:
         media_data = await get_behance_media(url)
+    except BehanceChallengeError:
+        logger.warning("Behance blocked automated access project_id=%s", project_id)
+        await processing_msg.edit_text(
+            "⚠️ Behance يمنع الوصول إلى هذا المشروع حالياً. جرّب مرة أخرى لاحقاً."
+        )
+        return
     except Exception:
         logger.exception("Could not retrieve Behance project project_id=%s", project_id)
         await processing_msg.edit_text("❌ تعذر سحب محتوى المشروع. يرجى المحاولة لاحقاً.")

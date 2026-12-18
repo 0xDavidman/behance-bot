@@ -2,6 +2,10 @@ from patchright.async_api import Page
 from scrapling.fetchers import StealthyFetcher
 
 
+class BehanceChallengeError(RuntimeError):
+    pass
+
+
 async def _extract_project_media(page: Page) -> dict[str, list[str]]:
     await page.wait_for_timeout(1_500)
 
@@ -68,6 +72,12 @@ async def get_behance_media(url: str) -> dict[str, list[str]]:
     if response.status >= 400:
         raise RuntimeError(f"Behance returned HTTP {response.status}")
 
+    page_title = response.css("title::text").get() or ""
+    if "client challenge" in page_title.casefold():
+        raise BehanceChallengeError(
+            "Behance returned a client challenge instead of the project page"
+        )
+
     for media_type in ("images", "videos"):
         media[media_type] = list(
             dict.fromkeys(
@@ -80,6 +90,6 @@ async def get_behance_media(url: str) -> dict[str, list[str]]:
     if not media["images"] and not media["videos"]:
         raise RuntimeError(
             f"No project media found at {response.url!r} "
-            f"(page title: {response.css('title::text').get()!r})"
+            f"(page title: {page_title!r})"
         )
     return media
