@@ -42,20 +42,33 @@ async def cmd_start(message: Message) -> None:
 @dp.message(F.text)
 async def handle_behance_link(message: Message) -> None:
     url = (message.text or "").strip()
+    logger.info("Received text message message_id=%s", message.message_id)
     if not is_valid_behance_url(url):
+        logger.info(
+            "Rejected message_id=%s because it was not a Behance project URL",
+            message.message_id,
+        )
         await message.answer("⚠️ يرجى إرسال رابط مشروع Behance صحيح.")
         return
 
+    project_id = urlsplit(url).path.split("/")[2]
+    logger.info("Starting Behance project fetch project_id=%s", project_id)
     processing_msg = await message.answer("⏳ جاري سحب محتوى المشروع...")
     try:
         media_data = await get_behance_media(url)
     except Exception:
-        logger.exception("Could not retrieve Behance project: %s", url)
+        logger.exception("Could not retrieve Behance project project_id=%s", project_id)
         await processing_msg.edit_text("❌ تعذر سحب محتوى المشروع. يرجى المحاولة لاحقاً.")
         return
 
     images = media_data["images"]
     videos = media_data["videos"]
+    logger.info(
+        "Fetched Behance project project_id=%s images=%s videos=%s",
+        project_id,
+        len(images),
+        len(videos),
+    )
     if not images and not videos:
         await processing_msg.edit_text("❌ لم يتم العثور على محتوى في هذا الرابط.")
         return
@@ -114,7 +127,14 @@ def create_app() -> web.Application:
             raise web.HTTPForbidden(text="Invalid webhook secret")
 
         update = Update.model_validate(await request.json(), context={"bot": bot})
+        update_types = sorted(update.model_fields_set - {"update_id"})
+        logger.info(
+            "Received Telegram update update_id=%s type=%s",
+            update.update_id,
+            ",".join(update_types) or "unknown",
+        )
         await dp.feed_update(bot, update)
+        logger.info("Processed Telegram update update_id=%s", update.update_id)
         return web.Response(text="ok")
 
     async def on_startup(_app: web.Application) -> None:
