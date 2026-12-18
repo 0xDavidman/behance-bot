@@ -10,7 +10,7 @@ from aiogram.filters import CommandStart
 from aiogram.types import InputMediaPhoto, Message, Update
 from aiohttp import web
 
-from config import BOT_TOKEN, PORT, RENDER_EXTERNAL_URL, WEBHOOK_SECRET
+from config import BOT_TOKEN, PORT, POLLING, RENDER_EXTERNAL_URL, WEBHOOK_SECRET
 from scraper import BehanceChallengeError, get_behance_media
 
 logging.basicConfig(level=logging.INFO)
@@ -176,5 +176,21 @@ def create_app() -> web.Application:
     return app
 
 
+async def run_polling() -> None:
+    if not BOT_TOKEN:
+        raise RuntimeError("BOT_TOKEN must be set.")
+    bot = Bot(token=BOT_TOKEN)
+    try:
+        # Telegram allows either a webhook or polling, so remove the webhook.
+        await bot.delete_webhook(drop_pending_updates=True)
+        logger.info("Polling mode: webhook removed, waiting for messages")
+        await dp.start_polling(bot)
+    finally:
+        await bot.session.close()
+
+
 if __name__ == "__main__":
-    web.run_app(create_app(), host="0.0.0.0", port=PORT)
+    if POLLING:
+        asyncio.run(run_polling())
+    else:
+        web.run_app(create_app(), host="0.0.0.0", port=PORT)

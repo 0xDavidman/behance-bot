@@ -26,7 +26,22 @@ spin down while idle, so the first Telegram update after idle time may be
 delayed while Render wakes the service. Use an always-on plan if the bot must
 respond without that wake-up delay.
 
-## Run locally
+## Run on your own computer (recommended if Behance blocks Render)
+
+Behance serves a "Client Challenge" page (or HTTP 403) to requests coming from
+data-center IPs such as Render's, so the bot may work only from a normal home
+connection. Polling mode needs no public URL:
+
+```sh
+pip install -r requirements.txt
+patchright install chromium
+BOT_TOKEN=... POLLING=1 python bot.py        # Windows PowerShell: $env:BOT_TOKEN="..."; $env:POLLING="1"; python bot.py
+```
+
+Polling removes the Telegram webhook, so suspend the Render service while you
+run it locally (otherwise Render re-registers the webhook on its next start).
+
+## Run locally with webhooks
 
 Install the requirements and a Patchright Chromium browser, then set
 `BOT_TOKEN`, `WEBHOOK_SECRET`, and `RENDER_EXTERNAL_URL` before starting
