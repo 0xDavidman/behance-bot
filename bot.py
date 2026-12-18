@@ -17,6 +17,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 dp = Dispatcher()
+background_tasks: set[asyncio.Task] = set()
+
+
+async def process_update(bot: Bot, update: Update) -> None:
+    try:
+        await dp.feed_update(bot, update)
+        logger.info("Processed Telegram update update_id=%s", update.update_id)
+    except Exception:
+        logger.exception("Failed to process Telegram update update_id=%s", update.update_id)
 
 
 def is_valid_behance_url(url: str) -> bool:
@@ -139,8 +148,12 @@ def create_app() -> web.Application:
             update.update_id,
             ",".join(update_types) or "unknown",
         )
-        await dp.feed_update(bot, update)
-        logger.info("Processed Telegram update update_id=%s", update.update_id)
+        # Scraping can take longer than Telegram's webhook timeout, and Telegram
+        # re-sends an update it did not get a quick answer for. Acknowledge right
+        # away and do the work in the background.
+        task = asyncio.create_task(process_update(bot, update))
+        background_tasks.add(task)
+        task.add_done_callback(background_tasks.discard)
         return web.Response(text="ok")
 
     async def on_startup(_app: web.Application) -> None:
