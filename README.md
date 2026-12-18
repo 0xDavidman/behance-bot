@@ -30,7 +30,16 @@ respond without that wake-up delay.
 
 Behance serves a "Client Challenge" page (or HTTP 403) to requests coming from
 data-center IPs such as Render's, so the bot may work only from a normal home
-connection. Polling mode needs no public URL:
+connection. Polling mode needs no public URL.
+
+**Quick start** (needs Python 3.10+; on Windows tick "Add Python to PATH"):
+
+1. `git clone https://github.com/0xDavidman/behance-bot` (or download the ZIP from GitHub and unzip it).
+2. Windows: double-click `run.bat`. macOS/Linux: run `sh run.sh`.
+3. Paste the bot token when asked. The first run installs everything (a few minutes).
+4. Keep the window open and send a Behance project link to the bot on Telegram.
+
+Manual steps, if you prefer:
 
 ```sh
 pip install -r requirements.txt
